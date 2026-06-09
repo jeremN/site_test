@@ -1,0 +1,34 @@
+name: SEO Regression Guard
+
+on: pull_request
+
+permissions:
+  contents: read
+  pull-requests: write   # required so the action can post/update its PR comment
+
+jobs:
+  seo-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Deploy this PR's version as a Cloudflare Pages PREVIEW and capture its URL.
+      - id: deploy
+        uses: cloudflare/wrangler-action@v3
+        env:
+          HEAD_REF: ${{ github.head_ref }}   # via env (not inline ${{ }}) → no shell injection
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # branch != production branch (main) ⇒ Cloudflare creates a PREVIEW deployment
+          command: pages deploy public --project-name=site-test --branch="$HEAD_REF"
+
+      # Compare production (known-good) against the preview we just deployed.
+      - uses: jeremN/seo/seo-regression-guard@v0
+        with:
+          prod-url: https://site-test.pages.dev
+          preview-url: ${{ steps.deploy.outputs.deployment-url }}
+          paths: |
+            /
+            /pricing.html
+          fail-on: critical
