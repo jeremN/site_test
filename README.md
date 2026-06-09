@@ -4,13 +4,13 @@ A throwaway static site on **Cloudflare Pages**, used to validate
 [`jeremN/seo/seo-regression-guard`](https://github.com/jeremN/seo) end-to-end on a real PR.
 
 - `public/` — the static site (`index.html`, `pricing.html`, `sitemap.xml`), all known-good.
-- `.github/workflows/deploy-prod.yml` — on push to `main`, deploys **production** → `https://site-test.pages.dev`.
+- `.github/workflows/deploy-prod.yml` — on push to `main`, deploys **production** → `https://site-test-4rj.pages.dev`.
 - `.github/workflows/seo.yml` — on every PR, deploys a **preview** and runs the SEO guard (prod vs preview).
 
 ## One-time setup (≈ 3 min)
 
 1. **Create the Cloudflare Pages project** named exactly `site-test`
-   (so its production URL is `https://site-test.pages.dev`):
+   (so its production URL is `https://site-test-4rj.pages.dev`):
    ```bash
    npx wrangler pages project create site-test --production-branch main
    ```

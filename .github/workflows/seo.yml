@@ -26,9 +26,13 @@ jobs:
       # Compare production (known-good) against the preview we just deployed.
       - uses: jeremN/seo/seo-regression-guard@v0
         with:
-          prod-url: https://site-test.pages.dev
+          # Real production subdomain (site-test.pages.dev was globally taken → CF suffixed it).
+          prod-url: https://site-test-4rj.pages.dev
           preview-url: ${{ steps.deploy.outputs.deployment-url }}
+          # Use the clean URL /pricing, not /pricing.html: CF Pages 308-redirects .html →
+          # clean URL, and the action's redirect check is host-naive (prod vs preview differ
+          # by host), which would flag a spurious "redirect changed" critical. Tracked for v0.1.
           paths: |
             /
-            /pricing.html
+            /pricing
           fail-on: critical
